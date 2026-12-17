@@ -1,0 +1,5 @@
+interface:
+  display_name: "Zephyr 前端开发"
+  short_description: "按 Zephyr 模板约定开发 Vue 3 + TypeScript 页面"
+  brand_color: "#F15A38"
+  default_prompt: "Use $zephyr-frontend-skill to implement or refactor a page in this Zephyr Vue 3 + TypeScript template."
