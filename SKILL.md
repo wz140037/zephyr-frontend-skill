@@ -1,32 +1,29 @@
 ---
 name: zephyr-frontend-skill
-description: "Develop, extend, or review Vue 3 + TypeScript pages in the Zephyr frontend template (Tempo starter) using its page-module boundaries, entity-based API layer, Element Plus on-demand import, theming, mock, and asset conventions. Use for implementation, refactor, or convention review inside projects cloned from this template; do not activate for unrelated frameworks or projects with different conventions."
+description: "Apply framework-agnostic frontend engineering boundaries to Vue, React, Next.js, Nuxt, Svelte, Angular, mini-program, Electron, and other frontend projects. Covers feature modules, entity-based APIs and DTO contracts, mock and constants boundaries, thin components, assets, styling, state, theme, accessibility, and delivery checks. Use for architecture, implementation, refactors, or reviews; the included Vue 3 + TypeScript template is a concrete reference, not a required stack."
 metadata:
-  short-description: Zephyr Vue 3 frontend template conventions
+  short-description: Framework-agnostic frontend boundaries and delivery rules
 ---
 
-# Zephyr Frontend Skill
+# Zephyr Frontend Boundaries
 
-Use these project constraints when creating or changing pages in the Zephyr frontend template (Tempo starter). Inspect the target files first and preserve unrelated user changes.
+Use these rules to shape or review any modern frontend project. They are stack-independent engineering boundaries. Map each rule to the framework, router, state library, styling system, and UI library already used by the target repository. Do not migrate a project to another stack merely to satisfy this skill.
 
 ## Read the relevant reference
 
-- Before adding or moving routes, pages, components, APIs, types, mocks, or assets, read [references/architecture.md](references/architecture.md).
-- Before using Element Plus, changing styles, editing theme or preferences, or creating dialog and drawer wrappers, read [references/element-plus-and-theme.md](references/element-plus-and-theme.md).
-- Before implementing or finishing a page, read [references/delivery-checklist.md](references/delivery-checklist.md).
+- Before choosing structure, adding features, moving files, defining APIs, mocks, assets, or shared code, read [references/boundaries.md](references/boundaries.md).
+- Before implementing or reviewing the included Tempo starter (Vue 3 + TypeScript + Element Plus), read [references/template-vue-reference.md](references/template-vue-reference.md). Treat it as one concrete mapping of the universal rules.
+- Before finishing any task, read [references/delivery-checklist.md](references/delivery-checklist.md).
 
-## Non-negotiable rules
+## Non-negotiable boundaries
 
-- Use pnpm only. Keep <code>packageManager</code> and <code>pnpm-lock.yaml</code> aligned. Do not run npm or Yarn installs.
-- A page is a folder under <code>src/views/&lt;page&gt;/</code>. <code>index.vue</code> is its route entry and orchestrator. Keep private subpages, dialogs, drawers, forms, and local components inside that page folder. Only cross-page components belong in <code>src/components</code>.
-- <code>src/components</code> is auto-registered by <code>unplugin-vue-components</code>; <code>_c</code> is an optional explicit-import alias for the same folder.
-- API files live in <code>src/api</code> and follow database entities, such as <code>user.ts</code>, <code>project.ts</code>, <code>task.ts</code>, and <code>team.ts</code>. Reuse one entity endpoint across pages. Do not create page-shaped API files such as <code>dashboard.ts</code> or <code>overview.ts</code>.
-- Match API inputs and outputs to the endpoint contract. Put <code>XxxParams</code> or <code>XxxRequest</code> and <code>XxxResponse</code> DTOs in the owning API module. Put shared entity types in <code>src/types</code>.
-- Pages call <code>src/api</code> only. Initial fixtures, latency, cloning, and error injection belong in <code>src/constants/mock.ts</code>. The low-level request helper stays in <code>src/api/mockRequest.ts</code>. Session-mutable copies live inside API modules. Do not recreate <code>src/services</code> or <code>src/mocks</code>.
-- Element Plus uses on-demand auto import through <code>ElementPlusResolver</code>. Do not call <code>app.use(ElementPlus)</code> or import <code>element-plus/dist/index.css</code>.
-- Use design variables from <code>src/styles/tokens.css</code>. For Element Plus internals, use the split style pattern and compound selectors such as <code>.templo_dialog.el-dialog</code>. Never write bare global <code>.el-dialog</code> selectors or rely on <code>!important</code>.
-- Do not write static <code>style="..."</code> attributes in Vue templates. Extract widths, heights, margins, spacing, static colors, skeleton geometry, and static bar heights into semantic classes and scoped SCSS. Keep <code>:style</code> only for data-driven CSS variables or values such as progress percentages, chart bar heights, and goal-line positions. Prefer an extra class over inline CSS.
-- Theme state is shared through <code>useTheme</code> and must keep <code>data-theme</code> and <code>html.dark</code> in sync. Local preferences use <code>usePreferences</code>. Theme changes do not call APIs or reset forms.
-- Source-imported images, icons, fonts, and animations belong under <code>src/assets/&lt;common|overview|projects|setting&gt;/&lt;type&gt;/</code>. Styles stay in <code>src/styles</code>. Fixed-URL files such as <code>favicon.ico</code> stay in <code>public</code>.
-- Do not reintroduce <code>design/</code>, <code>playwright-core</code>, or unit-test scaffolding unless the user explicitly requests it. The existing three pages are the reference implementation; maintain their loading, empty, error, responsive, and accessibility behavior.
-- Before completion, run <code>pnpm type-check</code>, <code>pnpm lint:check</code>, <code>pnpm format:check</code>, and <code>pnpm build</code>. When a project convention changes, update <code>docs/DESIGN_SPEC.md</code>, the relevant skill reference, and rebuild <code>zephyr-frontend-skill.skill</code>.
+1. **Feature ownership.** Organize code by business capability or route module. Each route entry owns orchestration and state for its feature. Keep private subpages, dialogs, drawers, forms, skeletons, and local components inside the feature. Promote code to shared layers only when there is a real second consumer or a stable cross-cutting contract.
+2. **API by domain entity.** Organize request functions by database entity or backend resource, such as <code>user</code>, <code>order</code>, <code>project</code>, or <code>task</code>. Implement each endpoint once and reuse it across pages. Do not create page-shaped API files such as <code>dashboard.ts</code> or <code>overview.ts</code>. Assemble page view models from entity calls in the page or a use-case/composable layer.
+3. **Contract-shaped DTOs.** Name request types <code>XxxParams</code> or <code>XxxRequest</code> and response types <code>XxxResponse</code>. Match endpoint field names, types, optionality, and nesting. Keep domain entities in the domain model, transport helpers in the transport layer, and DTOs with the owning API module. Normalize response envelopes once at the transport or API boundary.
+4. **Mock and constant separation.** Fixed business configuration and simulated backend data are different concerns. Keep fixtures, latency, cloning, and error injection in a small replaceable mock module. In small projects this may be one file such as <code>constants/mock.ts</code>. Keep mutable session stores in the API/store layer, never in fixtures or page components.
+5. **Thin components and direct primitives.** Use native platform controls and the installed UI library directly. Do not add attribute-forwarding wrappers such as <code>BaseButton</code>, <code>BaseInput</code>, or <code>BaseDialog</code>. Create a business component only when it adds layout, slots, validation, lifecycle, or behavior. Presentational components receive typed inputs and emit intent; they do not fetch data.
+6. **Controlled styling.** Keep design tokens in one source. Write static styling in classes or style files, never as static inline <code>style</code> attributes. Use runtime <code>:style</code> only for data-driven CSS variables or computed values. When overriding third-party UI internals, namespace the override to the owning component and use stable, specific selectors. Prefer CSS variables, avoid bare global third-party selectors, and avoid <code>!important</code>.
+7. **Assets by module.** Put source-imported images, icons, fonts, and animations under an assets root grouped by feature module, then by media type. Put cross-feature assets in a common folder. Keep styles in the style layer and fixed-URL public files in the public/static root. Do not mix binary assets into constants, stores, or page source.
+8. **State, theme, and persistence.** Keep feature state local by default. Put only genuinely cross-feature client state in shared stores. Centralize theme and persisted preferences in one module that synchronizes DOM attributes/classes, storage, and UI-library theme variables. Theme changes must not refetch data or reset unsaved forms.
+9. **Async UX and accessibility.** Every data surface supports loading, empty, error, retry, and busy states. Guard race conditions, debounce search consistently, lock duplicate submissions, focus dialogs correctly, and keep keyboard, labels, focus visibility, contrast, and reduced-motion support intact across responsive breakpoints.
+10. **Delivery hygiene.** Use one package manager and lockfile per repository. Run the project's type-check, lint, format-check, build, and relevant tests before finishing. Do not reintroduce removed design artifacts or test scaffolding unless requested. When an architecture rule changes, update the project docs, this skill's references, and the packaged skill.

@@ -1,55 +1,65 @@
-# Page Delivery Checklist
+# Delivery Checklist
 
-## Reference pages and behaviour
+Use this checklist for any frontend stack. The Tempo/Vue section adds concrete checks for the included starter.
 
-| Page | Entry | Core behaviour |
-| --- | --- | --- |
-| 概览 | <code>src/views/overview/index.vue</code> | Combines current user, active projects, today tasks, weekly rhythm, and team focus via <code>Promise.all</code>; exports CSV; links to new project |
-| 项目 | <code>src/views/projects/index.vue</code> | Status filter, 250ms debounced keyword search, pagination, project cards, create dialog, archive/restore, CSV export |
-| 设置 | <code>src/views/setting/index.vue</code> | Theme radio cards, compact and reduced-motion switches, profile summary with local avatar preview, profile validation and save |
+## 1. Scope and boundaries
 
-Page entries own loading, error, and data state. Page-private components receive typed props and emit semantic events. Presentational components never fetch data.
+- Confirm the business feature, route entry, existing conventions, and user constraints before moving code.
+- Keep feature-private files inside the owning feature. Remove cross-feature imports of private components, dialogs, forms, or stores.
+- Keep shared code neutral. Promote only code with multiple real consumers or a stable cross-cutting contract.
+- Keep API files grouped by domain entity/resource. Remove page-shaped API files such as <code>dashboard.ts</code> or duplicated endpoint calls.
+- Verify DTO names and fields match the API contract. Pages should not redefine request/response shapes or rename API fields silently.
+- Keep fixed configuration, mock fixtures, and mutable session state separate. Mock helpers should not live in UI components.
+- Keep source-imported assets under the module-based assets tree, public files in the public/static root, and binary assets out of constants/stores/views.
 
-## Required states and interactions
+## 2. Implementation quality
 
-- Show static skeleton blocks during initial and query loading. Use <code>aria-busy="true"</code> on loading regions.
-- Keep filters and search text visible when a result request fails. Show an error panel with a retry action.
-- Use empty states with a concrete next action. Differentiate "no records" from "no matches after filters".
-- Guard overlapping requests with a sequence token so stale responses cannot overwrite newer results.
-- Create and status actions must prevent duplicate submission. Disable closing a submitting dialog. Keep inputs and show the server error when create or save fails.
-- Use <code>ElMessage</code> for success and transient error feedback. Use inline <code>ElAlert</code> or error panels for errors that must stay visible.
-- Open new-project dialogs from <code>/projects?new=1</code>, then remove the query parameter. Focus search from <code>?focus=search</code>.
-- After opening a modal, focus the first meaningful field. Keep form labels visible and show field errors near controls.
+- Native controls and UI-library primitives are used directly. Any wrapper adds slots, validation, lifecycle, accessibility, or real business behavior.
+- Presentational components receive typed inputs and emit intent. Data fetching stays in feature entries, hooks/composables/stores, or use-case modules.
+- No static inline <code>style="..."</code> attributes remain in templates. Static styling lives in classes or style files. Only runtime values such as progress percentages, chart geometry, or computed coordinates use inline style binding, preferably via CSS custom properties.
+- Third-party UI overrides are namespaced and specific. No bare global library selectors or routine <code>!important</code> fixes.
+- Colors, spacing, typography, radii, shadows, z-index, and motion come from the project's token layer. Theme switches do not refetch data or reset forms.
+- Search is debounced consistently, overlapping requests are guarded, duplicate submissions are blocked, and close is blocked while submitting.
+- Loading/skeleton, empty, error/retry, busy, and success states exist where relevant. Error messages are actionable and remain visible when user input must be preserved.
+- Keyboard flow, focus-visible rings, dialog focus, labels, ARIA roles/names, contrast, reduced motion, and responsive layouts are preserved.
 
-## Forms
+## 3. Verification
 
-- Project dialog: name 2–40 characters; description 8–120 characters with counter; required category; optional date stored as <code>YYYY-MM-DD</code> or <code>null</code>; tone defaults from category and can be overridden.
-- Profile form: name 2–20 characters; valid email; role 2–30 characters; timezone required. Save is disabled when unchanged, invalid, or submitting.
-- Validation text and server error messages are in Chinese and describe how to recover.
+Run the target repository's actual commands. For a Node/Vite project with scripts, a typical set is:
 
-## Responsive and accessibility
+~~~sh
+pnpm install --frozen-lockfile
+pnpm type-check
+pnpm lint:check
+pnpm format:check
+pnpm build
+~~~
 
-- Verify at 1440px, 1024px, 768px, and 390px. No horizontal overflow.
-- At 768–1279px the sidebar collapses to a 76px icon rail. Below 768px it becomes a fixed three-item bottom navigation, with single-column page content.
-- Use semantic landmarks, <code>aria-current</code> for navigation, <code>aria-label</code> on icon buttons, <code>aria-hidden="true"</code> on decorative icons, and <code>role="alert"</code> for error regions.
-- Preserve keyboard focus rings, chart focus labels, dialog focus handling, and reduced-motion support.
-- Preserve Element Plus dark-variable synchronisation through <code>html.dark</code>.
-- Search templates for <code>style="..."</code> before finishing. Remove static inline styles and move them into semantic classes; keep only data-driven <code>:style</code> bindings.
+- Do not switch package managers or regenerate a lockfile with a different manager.
+- Run existing tests when present. Do not add unit-test scaffolding unless requested.
+- Manually inspect relevant routes at desktop, tablet, and mobile widths. Check no horizontal overflow.
+- Exercise loading, empty, error, and retry states. In the Tempo starter, use <code>mockError</code> values:
 
-## Before finishing
+      projects | projects-create | project-status
+      today-tasks | task-rhythm | team-focus
+      profile | profile-save
 
-1. Run:
+## 4. Tempo starter (Vue 3 + TypeScript + Element Plus)
 
-       pnpm type-check
-       pnpm lint:check
-       pnpm format:check
-       pnpm build
+- Page entries are <code>src/views/overview/index.vue</code>, <code>projects/index.vue</code>, and <code>setting/index.vue</code>. Private components stay in each page's <code>components/</code> directory.
+- Shared components are auto-registered from <code>src/components</code>. <code>_c</code> is an optional explicit-import alias and must stay aligned with <code>vite.config.ts</code> and <code>tsconfig.app.json</code>.
+- API modules are <code>src/api/user.ts</code>, <code>project.ts</code>, <code>task.ts</code>, and <code>team.ts</code>. Overview uses <code>Promise.all</code> over those entity APIs.
+- Fixtures and mock helpers live in <code>src/constants/mock.ts</code>. Fixed project/tone options live in <code>src/constants/project.ts</code>. Do not recreate <code>src/mocks</code> or <code>src/services</code>.
+- Element Plus uses <code>ElementPlusResolver</code> through auto-import. Do not add global <code>app.use(ElementPlus)</code> or full CSS imports. Generated <code>src/auto-imports.d.ts</code> and <code>src/components.d.ts</code> stay untouched.
+- <code>TemploDialog</code> demonstrates the required third-party style pattern: a scoped block for its own DOM and an unscoped block for Element Plus internals, with selectors such as <code>.templo_dialog.el-dialog</code> and <code>.templo_dialog_overlay.el-overlay</code>.
+- Tokens live in <code>src/styles/tokens.css</code>; shared Element Plus and page primitives live in <code>src/styles/tempo-ui.css</code>. Element Plus primary color variables follow the coral Tempo theme in both light and dark modes.
+- <code>useTheme</code> and <code>usePreferences</code> keep <code>data-theme</code>, <code>html.dark</code>, <code>data-compact</code>, <code>data-motion</code>, and local storage synchronized. Theme controls never reset forms.
+- Source assets belong under <code>src/assets/&lt;common|overview|projects|setting&gt;/&lt;type&gt;/</code>. Fixed public files stay in <code>public</code>.
+- Do not reintroduce <code>design/</code>, <code>playwright-core</code>, or test scaffolding unless requested.
 
-2. Manually verify the relevant normal, empty, loading, and error states. Use <code>mockError</code> query values to exercise errors:
+## 5. Before closing the task
 
-       projects | projects-create | project-status
-       today-tasks | task-rhythm | team-focus
-       profile | profile-save
-
-3. Confirm pages still render at 1440px, 1024px, 768px, and 390px without horizontal scrolling.
-4. If a convention or architecture rule changed, update <code>docs/DESIGN_SPEC.md</code>, README, and this skill's references, then rebuild the <code>zephyr-frontend-skill.skill</code> archive from <code>skills/zephyr-frontend-skill/</code>.
+- If a project convention changed, update its README/design spec and this skill's references.
+- Rebuild <code>zephyr-frontend-skill.skill</code> from <code>skills/zephyr-frontend-skill/</code>.
+- Validate the skill directory with <code>quick_validate.py</code> and verify the packaged archive extracts to a valid skill.
+- Confirm the final diff contains no unrelated edits, secrets, local caches, generated build output, or leftover temporary backups.
